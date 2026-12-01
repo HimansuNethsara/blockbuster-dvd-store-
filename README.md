@@ -18,7 +18,7 @@
 
 This project consists of two integrated parts:
 1. **Android Mobile App:** A Java-based shopping application where users can browse movies, manage a cart, place orders via PayHere, and manage their profiles.
-2. **Admin Web Panel:** A vanilla HTML/JS dashboard built for store administrators to manage inventory, users, movies, and view real-time sales analytics.
+2. **Admin Web Panel:** A vanilla HTML/JS dashboard built for store administrators to manage inventory, users, movies, and view sales analytics.
 
 Both applications share a common Firebase backend, utilizing Cloud Firestore for data management and Firebase Storage for media hosting. **Firebase Authentication** is used for customer authentication in the Android application, while the **Admin Panel currently uses a separate custom Firestore-based authentication mechanism**.
 
@@ -32,7 +32,7 @@ Both applications share a common Firebase backend, utilizing Cloud Firestore for
 - **Extras:** Dark/Light theme toggle, Lottie splash screen, Google Maps store locator, and YouTube trailer intents.
 
 ### 💻 Admin Web Panel
-- **Analytics Dashboard:** Real-time tracking of total users, daily revenue, DVD sales, and recent activities (calculated directly from Firestore order and user records).
+- **Analytics Dashboard:** Tracking of total users, daily revenue, DVD sales, and recent activities (calculated locally from Firestore order and user records on page load).
 - **Inventory Management:** Full CRUD operations for DVDs, including stock, price, and status toggles.
 - **Catalog Management:** Manage movies, actors, directors, genres, and upload associated media.
 - **User Management:** View, edit, print, and delete user accounts.
@@ -62,7 +62,7 @@ Both applications share a common Firebase backend, utilizing Cloud Firestore for
 
 ## 🗄️ Database & Data Models
 
-The ecosystem utilizes **Cloud Firestore** as the primary NoSQL database, with data synchronized in real-time between the Android app and Admin panel.
+The ecosystem utilizes **Cloud Firestore** as the primary NoSQL database, with data synchronized between the Android app and Admin panel.
 
 | Collection | Purpose |
 | :--- | :--- |
@@ -72,6 +72,7 @@ The ecosystem utilizes **Cloud Firestore** as the primary NoSQL database, with d
 | `dvds` | Physical DVD inventory, pricing, and stock (One movie can have multiple DVD editions/stock records) |
 | `orders` | Customer orders, addresses, and transaction details |
 | `actors` / `directors` / `genres` | Reference data for catalog management |
+| `mpaa_ratings` / `plot_keywords` / `status` | Additional reference data used by the Android app |
 | `admin` | Administrative account data (custom auth) |
 
 *(Note: The application does not include a pre-populated database seed file. When setting up a fresh Firebase project, you will need to manually create initial records for `movies`, `dvds`, `actors`, `directors`, and `genres` using the Admin Panel interface).*
@@ -82,7 +83,7 @@ BlockBuster follows a **Firebase-based serverless architecture** using Firebase 
 
 1. **Android Client:** A native Java application using Activities, Fragments, and ViewBinding to provide customer-facing shopping functionality.
 2. **Admin Web Client:** A multi-page application built with HTML, CSS, JavaScript, and Firebase Web SDK modules for administrative operations.
-3. **Firebase Backend:** Cloud Firestore provides centralized data storage and real-time synchronization, Firebase Storage manages uploaded media, and Firebase Authentication handles supported authentication workflows.
+3. **Firebase Backend:** Cloud Firestore provides centralized data storage and synchronization, Firebase Storage manages uploaded media, and Firebase Authentication handles supported authentication workflows.
 4. **Transaction Processing:** Firestore transactions maintain atomicity for database operations such as inventory stock updates during checkout.
 
 Both clients operate on the same underlying data, allowing administrative inventory changes and customer-facing catalog information to remain synchronized.
@@ -111,14 +112,14 @@ To run this project locally, you will need to set up your own Firebase project a
 6. Register a **Web App** in Firebase settings to get the `firebaseConfig` object.
 
 ### 2. Android App Setup
-1. Open the `android-app` folder in Android Studio.
+1. Open the `BlockBuster/` folder in Android Studio.
 2. Place your `google-services.json` file into the `app/` directory.
 3. Open `AndroidManifest.xml` and add your Google Maps API Key.
-4. Configure your PayHere Sandbox Merchant ID and credentials using the project's payment configuration. **Never commit actual merchant secrets to the repository.**
+4. Configure your PayHere Sandbox Merchant ID and credentials using the project's payment configuration. *(Note: The repository uses a placeholder string `"YOUR_PAYHERE_MERCHANT_SECRET"`. Never commit actual merchant secrets to the repository).*
 5. Build and run the app on an emulator or physical device.
 
 ### 3. Admin Panel Setup
-1. Open the `admin-panel` folder in your code editor.
+1. Open the `BlockBusterAdmin/` folder in your code editor.
 2. Open `firebaseConfig.js` and paste your Firebase Web App configuration object.
 3. Serve the folder using a local web server (e.g., Live Server in VS Code, or Python's `http.server`).
 4. Open the local URL in your browser. *(Note: You will need to manually create an admin document in the Firestore `admin` collection to log in).*
@@ -133,13 +134,14 @@ If you have defined composite indexes in the repository, deploy them using the F
 > ⚠️ **Security Warning:** This project is an educational build and is **not production-ready**. It contains known security limitations that must be addressed before deploying to a live environment.
 
 *(Note: These are identified improvements to transition the project to an enterprise standard).*
-- [ ] **Security:** Move PayHere merchant secrets to a secure backend server (currently embedded in the Android client).
+- [ ] **Security:** Move PayHere merchant secrets to a secure backend server (currently uses a placeholder embedded in the client).
 - [ ] **Security:** Implement server-side PayHere payment verification before confirming orders and updating inventory (currently relies on client-side success signals).
-- [ ] **Security:** Migrate Admin Panel authentication from custom Firestore checks to Firebase Auth with custom claims. (Storing and comparing admin passwords directly in Firestore, even hashed, is a security vulnerability).
+- [ ] **Security:** Migrate Admin Panel authentication from custom Firestore checks to Firebase Auth with custom claims. (Currently performs a direct Firestore query for username/password, with no hashing visible).
 - [ ] **Security:** Implement strict Firestore Security Rules to prevent unauthorized writes to orders and user data.
 - [ ] **Architecture:** Introduce Cloud Functions or a secure backend service for privileged administrative and payment operations.
 - [ ] **Features:** Complete the placeholder Wishlist and Messaging fragments in the Android app.
 - [ ] **Architecture:** Migrate the Android app to MVVM using Jetpack ViewModels.
+- [ ] **UX:** Add live `onSnapshot` listeners to the Admin dashboard for true real-time analytics.
 
 ## 👨‍💻 Author
 
